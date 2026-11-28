@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit post{% endblock %}
+{% block content %}
+<p><a href="/dashboard">← Dashboard</a></p>
+<div class="card">
+  <h1>Edit scheduled post</h1>
+  <p class="muted">Video: {{ post.video.filename }} · saving re-queues the post.</p>
+  <form method="post" action="/posts/{{ post.id }}/edit">
+    <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <input type="hidden" name="tz" class="tz">
+    <label>Title <input name="title" value="{{ post.title }}" maxlength="100" required></label>
+    <label>Description <textarea name="description" rows="4">{{ post.description }}</textarea></label>
+    <label>Tags <input name="tags" value="{{ post.tags }}"></label>
+    <div class="row">
+      <label>Channel <select name="account_id">{% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if a.id == post.account_id }}>{{ a.channel_title }}</option>{% endfor %}</select></label>
+      <label>Visibility <select name="privacy">{% for v in ['public','unlisted','private'] %}<option value="{{ v }}" {{ 'selected' if v == post.privacy }}>{{ v|capitalize }}</option>{% endfor %}</select></label>
+      <label>Thumbnail <select name="thumbnail_id"><option value="">— none —</option>{% for i in thumbs %}<option value="{{ i.id }}" {{ 'selected' if i.id == post.thumbnail_id }}>{{ i.filename }}</option>{% endfor %}</select></label>
+    </div>
+    <label>Publish at (your local time)
+      <input type="datetime-local" name="publish_at" class="future" data-utc="{{ post.publish_at.isoformat() }}Z" required></label>
+    <button class="btn">Save</button>
+  </form>
+</div>
+{% endblock %}

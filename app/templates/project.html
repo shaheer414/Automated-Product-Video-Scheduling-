@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<p><a href="/projects">← Projects</a></p>
+<h1>{{ project.name }}</h1>
+
+<section class="card">
+  <h2>Product details</h2>
+  <form method="post" action="/projects/{{ project.id }}/edit">
+    <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <label>Name <input name="name" value="{{ project.name }}" required></label>
+    <label>Description <textarea name="description" rows="3">{{ project.description }}</textarea></label>
+    <button class="btn">Save</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Upload files</h2>
+  <p class="muted">Product images (JPG/PNG/WEBP) from different angles, and finished videos (MP4/MOV/WEBM).
+     Storage used: {{ used_mb }} / {{ quota_mb }} MB.</p>
+  <input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm">
+  <div id="upload-list"></div>
+</section>
+
+<section class="card">
+  <h2>Product images ({{ images|length }})</h2>
+  <div class="thumbs">
+    {% for a in images %}
+    <figure>
+      <img loading="lazy" src="/assets/{{ a.id }}/view" alt="{{ a.filename }}">
+      <figcaption>{{ a.filename }}
+        <form method="post" action="/assets/{{ a.id }}/delete" class="inline" data-confirm="Delete this image?">
+          <input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link danger">delete</button>
+        </form>
+      </figcaption>
+    </figure>
+    {% else %}<p class="muted">No images yet.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Videos ({{ videos|length }})</h2>
+  <div class="videos">
+    {% for a in videos %}
+    <figure>
+      <video controls preload="metadata" src="/assets/{{ a.id }}/view"></video>
+      <figcaption>{{ a.filename }} · {{ (a.size / 1048576)|round(1) }} MB
+        <form method="post" action="/assets/{{ a.id }}/delete" class="inline" data-confirm="Delete this video?">
+          <input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link danger">delete</button>
+        </form>
+      </figcaption>
+    </figure>
+    {% else %}<p class="muted">No videos yet. Generate one with any external tool and upload it above.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Schedule a YouTube publication</h2>
+  {% if not accounts %}
+    <p>Connect a YouTube channel first: <a class="btn" href="/youtube/connect">Connect YouTube</a></p>
+  {% elif not videos %}
+    <p class="muted">Upload a video first.</p>
+  {% else %}
+  <form method="post" action="/projects/{{ project.id }}/schedule">
+    <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <input type="hidden" name="tz" class="tz">
+    <div class="row">
+      <label>Video
+        <select name="video_id">{% for v in videos %}<option value="{{ v.id }}">{{ v.filename }}</option>{% endfor %}</select></label>
+      <label>YouTube channel
+        <select name="account_id">{% for a in accounts %}<option value="{{ a.id }}">{{ a.channel_title }}{% if a.needs_reauth %} (reconnect needed){% endif %}</option>{% endfor %}</select></label>
+    </div>
+    <label>Title (max 100) <input name="title" value="{{ project.name }}" maxlength="100" required></label>
+    <label>Description <textarea name="description" rows="4">{{ project.description }}</textarea></label>
+    <label>Tags (comma separated) <input name="tags" placeholder="product, review, 2026"></label>
+    <div class="row">
+      <label>Visibility
+        <select name="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></label>
+      <label>Thumbnail (optional, ≤ 2 MB)
+        <select name="thumbnail_id"><option value="">— none —</option>
+          {% for i in thumb_candidates %}<option value="{{ i.id }}">{{ i.filename }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="row">
+      <label>Publish at (your local time) <input type="datetime-local" name="publish_at" class="future"></label>
+      <label class="check"><input type="checkbox" name="publish_now" value="1"> Publish now</label>
+    </div>
+    <button class="btn">Schedule</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Posts for this project</h2>
+  {% include "_posts_table.html" %}
+</section>
+
+<form method="post" action="/projects/{{ project.id }}/delete" data-confirm="Delete this project and all its files?">
+  <input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link danger">Delete project</button>
+</form>
+{% endblock %}
+{% block scripts %}<script>window.PROJECT_ID = {{ project.id }};</script><script src="/static/upload.js"></script>{% endblock %}

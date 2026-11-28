@@ -1,0 +1,20 @@
+# docker compose up --build      (web on :8000, worker, Postgres)
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    env_file: .env
+    environment: {DATABASE_URL: "postgresql+psycopg://app:app@db/app"}
+    ports: ["8000:8000"]
+    depends_on: [db]
+  worker:
+    build: .
+    command: python -m app.worker
+    env_file: .env
+    environment: {DATABASE_URL: "postgresql+psycopg://app:app@db/app"}
+    depends_on: [db]
+    deploy: {replicas: 1}   # raise to scale out; claiming is atomic so duplicates are impossible
+volumes: {pgdata: {}}

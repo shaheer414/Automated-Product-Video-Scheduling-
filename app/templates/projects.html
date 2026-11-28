@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<h1>Your products / projects</h1>
+<div class="grid">
+  <div class="card">
+    <h2>New project</h2>
+    <form method="post" action="/projects">
+      <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+      <label>Product name <input name="name" required maxlength="200"></label>
+      <label>Product details / description <textarea name="description" rows="4" maxlength="5000"></textarea></label>
+      <button class="btn">Create</button>
+    </form>
+  </div>
+  {% for p in projects %}
+  <a class="card project" href="/projects/{{ p.id }}">
+    <h2>{{ p.name }}</h2>
+    <p class="muted">{{ p.description[:120] }}</p>
+    <p class="muted">{{ p.assets|selectattr('ready')|list|length }} files</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

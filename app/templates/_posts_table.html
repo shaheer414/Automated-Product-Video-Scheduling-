@@ -1,0 +1,28 @@
+{% if posts %}
+<div class="scroll"><table>
+  <thead><tr><th>Title</th><th>Channel</th><th>Publish time</th><th>Status</th><th>Link / details</th><th></th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+  <tr>
+    <td>{{ p.title }}<br><small class="muted">{{ p.video.filename }}</small></td>
+    <td>{{ p.account.channel_title }}</td>
+    <td><time class="local" datetime="{{ p.publish_at.isoformat() }}Z">{{ p.publish_at }} UTC</time></td>
+    <td><span class="badge {{ p.status }}">{{ p.status }}</span></td>
+    <td>
+      {% if p.youtube_url %}<a href="{{ p.youtube_url }}" target="_blank" rel="noopener">Watch on YouTube ↗</a>{% endif %}
+      {% if p.error %}<small class="err">{{ p.error }}</small>{% endif %}
+    </td>
+    <td class="actions">
+      {% if p.status in ['scheduled','failed'] %}<a href="/posts/{{ p.id }}/edit">Edit</a>{% endif %}
+      {% if p.status == 'failed' %}
+        <form method="post" action="/posts/{{ p.id }}/retry" class="inline"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link">Retry</button></form>
+      {% endif %}
+      {% if p.status != 'processing' %}
+        <form method="post" action="/posts/{{ p.id }}/delete" class="inline" data-confirm="Remove this post?"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link danger">Delete</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">Nothing here yet.</p>{% endif %}

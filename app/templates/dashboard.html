@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="stats">
+  <a class="stat scheduled" href="/dashboard?status=scheduled"><b>{{ counts.get('scheduled', 0) }}</b>Scheduled</a>
+  <a class="stat processing" href="/dashboard?status=processing"><b>{{ counts.get('processing', 0) }}</b>Publishing now</a>
+  <a class="stat published" href="/dashboard?status=published"><b>{{ counts.get('published', 0) }}</b>Published</a>
+  <a class="stat failed" href="/dashboard?status=failed"><b>{{ counts.get('failed', 0) }}</b>Failed</a>
+</section>
+
+<section class="card">
+  <h2>YouTube channels</h2>
+  {% for a in accounts %}
+    <div class="row between">
+      <span>{{ a.channel_title }} {% if a.needs_reauth %}<span class="badge failed">reconnect needed</span>{% endif %}</span>
+      <form method="post" action="/youtube/{{ a.id }}/disconnect" class="inline" data-confirm="Disconnect this channel?">
+        <input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="link danger">Disconnect</button></form>
+    </div>
+  {% else %}<p class="muted">No channel connected yet.</p>{% endfor %}
+  <a class="btn" href="/youtube/connect">+ Connect a YouTube channel</a>
+</section>
+
+<section class="card">
+  <h2>Posts {% if status %}<small>(filter: {{ status }} · <a href="/dashboard">clear</a>)</small>{% endif %}</h2>
+  {% include "_posts_table.html" %}
+  <p class="muted"><a href="/projects">Go to projects</a> to upload videos and schedule new posts.</p>
+</section>
+{% endblock %}
